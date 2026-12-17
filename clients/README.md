@@ -43,10 +43,18 @@ the result after about 250 ms. For actions in quick succession, they allow
 about 500 ms for the last change to appear while continuing to listen for
 commands and stops.
 
+`--mode drive` is refused unless the run also carries `--drive-consent`: the
+same flag and the same rule as the macOS headless client (`freefall-client
+--drive-consent`, which sets `driveConsent`). Without both, the run stays
+dry-run, background or guide, and the session refuses every drive line
+(`safety::check_mode`). The disclosure step before the first frame still names
+who receives the screen.
+
 ## Linux client
 
 ```
-freefall-linux [--brain URL] [--text TEXT] [--mode dry-run|background|guide] [--private NAME|pid:N]
+freefall-linux [--brain URL] [--text TEXT] [--mode dry-run|background|drive|guide] [--drive-consent]
+               [--private NAME|pid:N]
                [--max-width N]
 freefall-linux stop     stop the running client (see "Stop on any desktop")
 ```
