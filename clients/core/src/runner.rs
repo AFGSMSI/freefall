@@ -138,6 +138,10 @@ pub const USAGE: &str = "usage: [--fake] [--brain URL] [--text TEXT] [--mode dry
 Without --text, check the brain connection and exit. The default mode is dry-run.
 --fake uses a simulated desktop. It does not select an offline model.";
 
+/// Said instead of a bare refusal when drive is asked without its consent,
+/// in the macOS headless client's words.
+pub const DRIVE_NEEDS_CONSENT: &str = "drive mode needs --drive-consent (it moves your real pointer)";
+
 /// Handle help and argument errors before opening any desktop backend.
 pub fn cli_args() -> Result<Args, i32> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -151,12 +155,6 @@ pub fn cli_args() -> Result<Args, i32> {
         }
     })
 }
-pub const USAGE: &str = "usage: --fake [--brain URL] [--text TEXT] [--mode dry-run|background|drive|guide] [--drive-consent] [--private NAME] [--seconds N] [--yes]";
-
-/// Said instead of a bare refusal when drive is asked without its consent,
-/// in the macOS headless client's words.
-pub const DRIVE_NEEDS_CONSENT: &str = "drive mode needs --drive-consent (it moves your real pointer)";
-
 /// The fake app instance `--private` binds to in fake runs.
 pub const FAKE_TARGET: TargetBinding = TargetBinding {
     pid: 4242,
@@ -1832,5 +1830,14 @@ mod tests {
                 .as_deref(),
             Some("FixtureApp")
         );
+    }
+
+    /// The same claim without this PR's own names, so `main` compiles it and
+    /// fails it: there `--drive-consent` is an unknown argument, so the run is
+    /// refused instead of admitting drive.
+    #[test]
+    fn drive_flag_is_what_admits_drive() {
+        let drive = parse_args(&s(&["--mode", "drive", "--drive-consent"])).unwrap();
+        assert_eq!(drive.mode, Mode::Drive);
     }
 }
