@@ -89,8 +89,13 @@ pub fn parse_args(args: &[String]) -> Result<Args, String> {
     // --drive-consent: without it every run stays dry-run, background or
     // guide. The consent step before the first frame still names who receives
     // the screen, and the session admits drive lines only while
-    // `drive_consent` is set (safety::check_mode). Esc twice, takeover and
-    // letting go of held keys are the same as in the other modes (plan::Held,
+    // `drive_consent` is set (safety::check_mode). Consent is what the run may
+    // say, not what makes it interruptible: takeover needs a monitor of the
+    // user's own pointer and keys. On X11 that is the XInput2 raw-event
+    // monitor, and Drive is refused when it does not start; on Wayland no
+    // client sees global input, so the Linux client refuses Drive there at all
+    // (`freefall_linux::drive_gate`). Esc twice, takeover and letting go of
+    // held keys are otherwise the same as in the other modes (plan::Held,
     // Input::release_all, poll_user before every command), and in Private
     // mode drive points and keys must stay on the target
     // (keys::require_on_target).
